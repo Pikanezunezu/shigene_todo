@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Tasks</title>
+
+  <!-- iPhoneでアプリっぽく開くための設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Tasks" />
+  <meta name="theme-color" content="#f7f7fb" />
+
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card: #ffffff;
+      --text: #222;
+      --sub: #666;
+      --line: #e5e7eb;
+      --accent: #4f46e5;
+      --done: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 6px 20px rgba(0,0,0,.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 40px;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 12px 0 4px;
+      font-size: 28px;
+    }
+
+    .sub {
+      color: var(--sub);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .top-info {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      color: #3730a3;
+    }
+
+    .section {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 760px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .block {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fcfcff;
+    }
+
+    .block h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: white;
+      white-space: nowrap;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .task-item.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .task-title {
+      flex: 1;
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: #4b5563;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .done-btn {
+      background: var(--done);
+      color: white;
+    }
+
+    .undo-btn {
+      background: #9ca3af;
+      color: white;
+    }
+
+    .delete-btn {
+      background: var(--danger);
+      color: white;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 8px;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>My Tasks</h1>
+    <div class="sub">デイリー・ウィークリー・マンスリー管理</div>
+
+    <div class="top-info" id="statusInfo"></div>
+
+    <section class="section">
+      <h2>デイリー</h2>
+      <div class="grid-3">
+        <div class="block">
+          <h3>朝やること</h3>
+          <div class="input-row">
+            <input type="text" id="dailyMorningInput" placeholder="朝タスクを入力" />
+            <button class="add-btn" onclick="addTask('daily', 'morning', 'dailyMorningInput')">追加</button>
+          </div>
+          <ul class="task-list" id="dailyMorningList"></ul>
+        </div>
+
+        <div class="block">
+          <h3>昼やること</h3>
+          <div class="input-row">
+            <input type="text" id="dailyNoonInput" placeholder="昼タスクを入力" />
+            <button class="add-btn" onclick="addTask('daily', 'noon', 'dailyNoonInput')">追加</button>
+          </div>
+          <ul class="task-list" id="dailyNoonList"></ul>
+        </div>
+
+        <div class="block">
+          <h3>夜やること</h3>
+          <div class="input-row">
+            <input type="text" id="dailyNightInput" placeholder="夜タスクを入力" />
+            <button class="add-btn" onclick="addTask('daily', 'night', 'dailyNightInput')">追加</button>
+          </div>
+          <ul class="task-list" id="dailyNightList"></ul>
+        </div>
+      </div>
+      <div class="small">※ デイリーは日付が変わると完了状態が自動でリセットされます</div>
+    </section>
+
+    <section class="section">
+      <h2>ウィークリー</h2>
+      <div class="block">
+        <div class="input-row">
+          <input type="text" id="weeklyInput" placeholder="ウィークリータスクを入力" />
+          <button class="add-btn" onclick="addTask('weekly', null, 'weeklyInput')">追加</button>
+        </div>
+        <ul class="task-list" id="weeklyList"></ul>
+        <div class="small">※ 月曜になると完了状態が自動でリセットされます</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>マンスリー</h2>
+      <div class="block">
+        <div class="input-row">
+          <input type="text" id="monthlyInput" placeholder="マンスリータスクを入力" />
+          <button class="add-btn" onclick="addTask('monthly', null, 'monthlyInput')">追加</button>
+        </div>
+        <ul class="task-list" id="monthlyList"></ul>
+        <div class="small">※ 月が変わると完了状態が自動でリセットされます</div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      データはこの端末のブラウザ内に保存されます（localStorage）。
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "myTasksApp_v1";
+
+    let state = {
+      daily: {
+        resetKey: "",
+        morning: [],
+        noon: [],
+        night: []
+      },
+      weekly: {
+        resetKey: "",
+        tasks: []
+      },
+      monthly: {
+        resetKey: "",
+        tasks: []
+      }
+    };
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    // 月曜始まりの週キー
+    function weekKey() {
+      const d = new Date();
+      const copy = new Date(d);
+      const day = copy.getDay(); // 0=日,1=月...
+      const diff = day === 0 ? -6 : 1 - day; // 月曜へ戻す
+      copy.setDate(copy.getDate() + diff);
+
+      const y = copy.getFullYear();
+      const m = String(copy.getMonth() + 1).padStart(2, "0");
+      const date = String(copy.getDate()).padStart(2, "0");
+      return `${y}-${m}-${date}`; // その週の月曜の日付
+    }
+
+    function monthKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function load() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          state = JSON.parse(raw);
+        } catch (e) {
+          console.error("読込失敗", e);
+        }
+      }
+
+      // データの不足を補う
+      state.daily = state.daily || { resetKey: "", morning: [], noon: [], night: [] };
+      state.daily.morning = state.daily.morning || [];
+      state.daily.noon = state.daily.noon || [];
+      state.daily.night = state.daily.night || [];
+      state.weekly = state.weekly || { resetKey: "", tasks: [] };
+      state.weekly.tasks = state.weekly.tasks || [];
+      state.monthly = state.monthly || { resetKey: "", tasks: [] };
+      state.monthly.tasks = state.monthly.tasks || [];
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetIfNeeded() {
+      const tKey = todayKey();
+      const wKey = weekKey();
+      const mKey = monthKey();
+
+      // デイリー: 日が変わったら完了解除
+      if (state.daily.resetKey !== tKey) {
+        ["morning", "noon", "night"].forEach(part => {
+          state.daily[part] = state.daily[part].map(task => ({
+            ...task,
+            done: false
+          }));
+        });
+        state.daily.resetKey = tKey;
+      }
+
+      // ウィークリー: 月曜基準の週が変わったら完了解除
+      if (state.weekly.resetKey !== wKey) {
+        state.weekly.tasks = state.weekly.tasks.map(task => ({
+          ...task,
+          done: false
+        }));
+        state.weekly.resetKey = wKey;
+      }
+
+      // マンスリー: 月が変わったら完了解除
+      if (state.monthly.resetKey !== mKey) {
+        state.monthly.tasks = state.monthly.tasks.map(task => ({
+          ...task,
+          done: false
+        }));
+        state.monthly.resetKey = mKey;
+      }
+
+      save();
+    }
+
+    function addTask(type, part, inputId) {
+      const input = document.getElementById(inputId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const task = {
+        id: uid(),
+        title: text,
+        done: false
+      };
+
+      if (type === "daily") {
+        state.daily[part].push(task);
+      } else if (type === "weekly") {
+        state.weekly.tasks.push(task);
+      } else if (type === "monthly") {
+        state.monthly.tasks.push(task);
+      }
+
+      input.value = "";
+      save();
+      render();
+    }
+
+    function toggleTask(type, part, id) {
+      let list;
+
+      if (type === "daily") {
+        list = state.daily[part];
+      } else if (type === "weekly") {
+        list = state.weekly.tasks;
+      } else {
+        list = state.monthly.tasks;
+      }
+
+      const task = list.find(t => t.id === id);
+      if (task) task.done = !task.done;
+
+      save();
+      render();
+    }
+
+    function deleteTask(type, part, id) {
+      if (type === "daily") {
+        state.daily[part] = state.daily[part].filter(t => t.id !== id);
+      } else if (type === "weekly") {
+        state.weekly.tasks = state.weekly.tasks.filter(t => t.id !== id);
+      } else {
+        state.monthly.tasks = state.monthly.tasks.filter(t => t.id !== id);
+      }
+
+      save();
+      render();
+    }
+
+    function taskItemHTML(task, type, part) {
+      return `
+        <li class="task-item ${task.done ? "done" : ""}">
+          <div class="task-title">${escapeHtml(task.title)}</div>
+          <div class="task-actions">
+            <button class="${task.done ? "undo-btn" : "done-btn"}"
+              onclick="toggleTask('${type}', ${part ? `'${part}'` : 'null'}, '${task.id}')">
+              ${task.done ? "戻す" : "完了"}
+            </button>
+            <button class="delete-btn"
+              onclick="deleteTask('${type}', ${part ? `'${part}'` : 'null'}, '${task.id}')">
+              削除
+            </button>
+          </div>
+        </li>
+      `;
+    }
+
+    function renderList(elId, tasks, type, part = null) {
+      const el = document.getElementById(elId);
+      if (!tasks.length) {
+        el.innerHTML = `<li class="small">まだタスクはありません</li>`;
+        return;
+      }
+      el.innerHTML = tasks.map(task => taskItemHTML(task, type, part)).join("");
+    }
+
+    function renderStatus() {
+      document.getElementById("statusInfo").innerHTML = `
+        デイリー基準日: <strong>${state.daily.resetKey}</strong> ／
+        ウィークリー基準（月曜）: <strong>${state.weekly.resetKey}</strong> ／
+        マンスリー基準: <strong>${state.monthly.resetKey}</strong>
+      `;
+    }
+
+    function render() {
+      renderList("dailyMorningList", state.daily.morning, "daily", "morning");
+      renderList("dailyNoonList", state.daily.noon, "daily", "noon");
+      renderList("dailyNightList", state.daily.night, "daily", "night");
+
+      renderList("weeklyList", state.weekly.tasks, "weekly");
+      renderList("monthlyList", state.monthly.tasks, "monthly");
+
+      renderStatus();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Enterキーで追加
+    function setupEnterSubmit() {
+      const map = [
+        ["dailyMorningInput", () => addTask("daily", "morning", "dailyMorningInput")],
+        ["dailyNoonInput", () => addTask("daily", "noon", "dailyNoonInput")],
+        ["dailyNightInput", () => addTask("daily", "night", "dailyNightInput")],
+        ["weeklyInput", () => addTask("weekly", null, "weeklyInput")],
+        ["monthlyInput", () => addTask("monthly", null, "monthlyInput")]
+      ];
+
+      map.forEach(([id, fn]) => {
+        const el = document.getElementById(id);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") fn();
+        });
+      });
+    }
+
+    load();
+    resetIfNeeded();
+    render();
+
+    window.addEventListener("focus", () => {
+      load();
+      resetIfNeeded();
+      render();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        load();
+        resetIfNeeded();
+        render();
+      }
+    });
+
+    window.onload = setupEnterSubmit;
+  </script>
+</body>
+</html>
